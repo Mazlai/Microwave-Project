@@ -3,3 +3,21 @@
   padding: 0; 
   overflow: hidden;
 }
+
+#rotate-button {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  width: 48px; /* Ajustez la largeur du bouton selon vos préférences */
+  height: 50px;
+  font-size: 16px; 
+  background-color: #B0E57C; 
+  background-image: url('./images/rotate.png');
+  background-size: cover;
+  border: none;
+  border-radius: 50%; 
+  cursor: pointer;
+  transition: background-color 0.3s, color 0.3s;
+}

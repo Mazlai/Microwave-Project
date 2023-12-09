@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Microwave Project</title>
+    <link rel="icon" href="./images/microwave.png" />
     <link rel="stylesheet" href="style.css">
     <script type="importmap">
       {
@@ -13,17 +14,11 @@
         }
       }
     </script>
-    <script type="module">
-        window.canvas = document.getElementById('canvas')
-        window.canvas.width = innerWidth 
-        window.canvas.height = innerHeight 
-        window.iw = innerWidth
-        window.ih = innerHeight
-    </script>
-    <script type="module" src="script.js">
-    </script>
+    <script type="module" src="three.js"></script>
 </head>
 <body>
     <canvas id="canvas"></canvas>
+    <button id="rotate-button"></button>
+    <script src="main.js"></script>
 </body>
 </html>
