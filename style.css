@@ -1,23 +1,371 @@
-* { 
+:root {
+  --wall: #d5fed4;
+  --ink: #123c2e;
+  --cream: #fff4dd;
+  --cream-edge: #cdb992;
+  --bakelite: #2b1f19;
+  --tomato: #ef5a24;
+  --tomato-edge: #a93610;
+  --edge: 24px;
+
+  font-family: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  font-stretch: 112%;
+}
+
+/* Pendant la cuisson, la pièce s'assombrit. */
+body.night {
+  --wall: #07251c;
+  --ink: #d5fed4;
+}
+
+* {
+  box-sizing: border-box;
   margin: 0;
-  padding: 0; 
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
   overflow: hidden;
 }
 
-#rotate-button {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1;
-  width: 48px; /* Ajustez la largeur du bouton selon vos préférences */
-  height: 50px;
-  font-size: 16px; 
-  background-color: #B0E57C; 
-  background-image: url('./images/rotate.png');
-  background-size: cover;
-  border: none;
-  border-radius: 50%; 
+body {
+  color: var(--ink);
+  background: var(--wall);
+  transition: color 0.9s, background-color 0.9s;
+}
+
+button {
+  font: inherit;
+  color: inherit;
   cursor: pointer;
-  transition: background-color 0.3s, color 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--tomato);
+  outline-offset: 3px;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+}
+
+#canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+
+.ready #canvas {
+  opacity: 1;
+}
+
+/* ---------- Titre et message d'état ---------- */
+
+header {
+  position: fixed;
+  top: var(--edge);
+  left: var(--edge);
+  max-width: min(21rem, calc(100vw - 150px));
+  pointer-events: none;
+}
+
+h1 {
+  font-size: clamp(2rem, 1.4rem + 2.2vw, 3.25rem);
+  font-weight: 800;
+  font-stretch: 125%;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+#status {
+  margin-top: 10px;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+/* ---------- Rotation et son ---------- */
+
+.options {
+  position: fixed;
+  top: var(--edge);
+  right: var(--edge);
+  display: flex;
+  gap: 8px;
+}
+
+.round {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: transparent;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.round[aria-pressed="true"] {
+  color: var(--wall);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.round svg {
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#sound-button[aria-pressed="true"] .cross,
+#sound-button[aria-pressed="false"] .waves {
+  display: none;
+}
+
+/* ---------- Finitions ---------- */
+
+#finishes {
+  position: fixed;
+  top: 50%;
+  right: var(--edge);
+  translate: 0 -50%;
+  display: grid;
+  gap: 12px;
+  justify-items: end;
+  border: 0;
+}
+
+#finishes legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+#finishes label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+#finishes input {
+  position: absolute;
+  opacity: 0;
+}
+
+#finishes .name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  translate: 6px 0;
+  transition: opacity 0.2s, translate 0.2s;
+}
+
+#finishes label:hover .name,
+#finishes input:checked ~ .name,
+#finishes input:focus-visible ~ .name {
+  opacity: 1;
+  translate: 0 0;
+}
+
+#finishes .chip {
+  order: 1;
+  width: 44px;
+  height: 44px;
+  border: 3px solid var(--cream);
+  border-radius: 50%;
+  background-color: var(--cream);
+  background-size: 190px auto;
+  background-position: 30% 40%;
+  box-shadow: 0 2px 6px rgb(18 60 46 / 0.28);
+  transition: box-shadow 0.2s;
+}
+
+#finishes input:checked ~ .chip {
+  box-shadow: 0 0 0 3px var(--ink);
+}
+
+#finishes input:focus-visible ~ .chip {
+  box-shadow: 0 0 0 3px var(--tomato);
+}
+
+/* ---------- Clavier à touches ---------- */
+
+.keys {
+  position: fixed;
+  bottom: var(--edge);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  gap: 4px;
+  padding: 7px 7px 11px;
+  border-radius: 14px;
+  background: var(--bakelite);
+  box-shadow: 0 10px 24px rgb(18 60 46 / 0.22);
+}
+
+.keys button {
+  --face: var(--cream);
+  --side: var(--cream-edge);
+  min-width: 92px;
+  height: 52px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--face);
+  box-shadow: 0 5px 0 var(--side);
+  color: var(--bakelite);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  white-space: nowrap;
+  transition: transform 0.09s, box-shadow 0.09s, background-color 0.15s;
+}
+
+.keys button:first-child {
+  border-radius: 9px 5px 5px 9px;
+}
+
+.keys button:last-child {
+  border-radius: 5px 9px 9px 5px;
+}
+
+.keys .gap {
+  margin-left: 8px;
+}
+
+.keys button:hover {
+  --face: #fffaf0;
+}
+
+.keys button:active,
+.keys button[aria-pressed="true"] {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--side);
+}
+
+.keys button[aria-pressed="true"] {
+  --face: #f3b63f;
+  --side: #a8741a;
+}
+
+.keys #start-key {
+  --face: var(--tomato);
+  --side: var(--tomato-edge);
+  min-width: 112px;
+  color: #2a0d02;
+  font-weight: 800;
+}
+
+.keys #start-key:hover {
+  --face: #ff6d37;
+}
+
+.credit {
+  position: fixed;
+  bottom: var(--edge);
+  left: var(--edge);
+  max-width: 11rem;
+  color: inherit;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Petits écrans ---------- */
+
+@media (max-width: 1080px) {
+  .credit {
+    bottom: 6px;
+    left: 0;
+    right: 0;
+    max-width: none;
+    text-align: center;
+    font-size: 0.6875rem;
+  }
+
+  .keys {
+    bottom: 34px;
+  }
+}
+
+@media (max-width: 720px) {
+  :root {
+    --edge: 16px;
+  }
+
+  .keys {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px 4px;
+    width: calc(100vw - 2 * var(--edge));
+    max-width: 460px;
+  }
+
+  .keys button,
+  .keys #start-key {
+    min-width: 0;
+    height: 48px;
+    padding: 0 6px;
+    font-size: 0.875rem;
+  }
+
+  .keys button:nth-child(n) {
+    border-radius: 6px;
+  }
+
+  .keys .gap {
+    margin-left: 0;
+  }
+
+  #finishes {
+    top: auto;
+    bottom: 176px;
+    right: 50%;
+    translate: 50% 0;
+    display: flex;
+    gap: 14px;
+  }
+
+  #finishes .name {
+    display: none;
+  }
+}
+
+/* Fenêtre basse (téléphone en paysage) */
+@media (max-height: 480px) {
+  .keys button {
+    height: 40px;
+  }
+
+  #finishes {
+    gap: 6px;
+  }
+
+  #finishes .chip {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -3,22 +3,63 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Microwave Project</title>
+    <title>Ondine, le micro-ondes 3D</title>
+    <meta name="description" content="Un micro-ondes rétro en 3D qui fonctionne vraiment : ouvrez la porte, posez un plat, réglez la minuterie.">
     <link rel="icon" href="./images/microwave.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
     <link rel="stylesheet" href="style.css">
     <script type="importmap">
       {
         "imports": {
-          "three": "https://unpkg.com/three@0.159.0/build/three.module.js",
-          "three/addons/": "https://unpkg.com/three@0.159.0/examples/jsm/"
+          "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
         }
       }
     </script>
-    <script type="module" src="./js/three.js"></script>
+    <script type="module" src="./js/main.js"></script>
 </head>
 <body>
-    <canvas id="canvas"></canvas>
-    <button id="rotate-button"></button>
-    <script src="./js/main.js"></script>
+    <main id="stage">
+        <canvas id="canvas" aria-label="Micro-ondes en 3D. Glissez pour tourner autour, cliquez sur la porte et les boutons."></canvas>
+    </main>
+
+    <header>
+        <h1>Ondine</h1>
+        <p id="status" role="status">Préchauffage…</p>
+    </header>
+
+    <div class="options">
+        <button id="rotate-button" class="round" type="button" aria-pressed="false" aria-label="Rotation automatique" title="Rotation automatique">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.5 2.8v4.4h-4.4"/></svg>
+        </button>
+        <button id="sound-button" class="round" type="button" aria-pressed="true" aria-label="Son" title="Son">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="cross" d="m16 9.5 5 5m0-5-5 5"/></svg>
+        </button>
+    </div>
+
+    <fieldset id="finishes">
+        <legend>Finition</legend>
+    </fieldset>
+
+    <div class="keys" role="group" aria-label="Commandes du micro-ondes">
+        <button type="button" data-food="pizza" aria-pressed="false">Pizza</button>
+        <button type="button" data-food="popcorn" aria-pressed="false">Pop-corn</button>
+        <button type="button" data-food="fourchette" aria-pressed="false">Fourchette</button>
+        <button type="button" id="door-key" class="gap">Fermer</button>
+        <button type="button" id="add-key">+30 s</button>
+        <button type="button" id="start-key">Départ</button>
+    </div>
+
+    <a class="credit" href="https://sketchfab.com/3d-models/microwave-xyz-school-homework-6e4cc39012504c99b7841314f2218e0e">Modèle 3D : Maria Savelyeva, CC BY 4.0</a>
+
+    <script>
+      // Les modules JavaScript ne se chargent pas depuis un fichier ouvert par double-clic.
+      if (location.protocol === 'file:') {
+        document.getElementById('status').textContent =
+          'Cette page a besoin d’un petit serveur local : voir « Lancer le projet » dans le README.';
+      }
+    </script>
 </body>
 </html>
